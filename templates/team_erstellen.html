@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+    <h1>Team anlegen</h1>
+</section>
+
+<section class="menu">
+    {% if fehler %}
+        <p role="alert">{{ fehler }}</p>
+    {% endif %}
+
+    {% if erfolg %}
+        <p role="status">{{ erfolg }}</p>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('team_erstellen') }}">
+        <p>
+            <label for="name">Teamname</label><br>
+            <input type="text" id="name" name="name"
+                   placeholder="EV Landshut"
+                   value="{{ request.form.get('name', '') }}" required>
+        </p>
+
+        <p>
+            <label for="kuerzel">Kürzel</label><br>
+            <input type="text" id="kuerzel" name="kuerzel"
+                   placeholder="EVL"
+                   value="{{ request.form.get('kuerzel', '') }}" required>
+        </p>
+
+        <p>
+            <label for="stadt">Stadt</label><br>
+            <input type="text" id="stadt" name="stadt"
+                   placeholder="Landshut"
+                   value="{{ request.form.get('stadt', '') }}" required>
+        </p>
+
+        <button type="submit">Team speichern</button>
+        <a href="{{ url_for('teams') }}">Abbrechen</a>
+        <a href="{{ url_for('index') }}"><button type="button">Zurück zu Bereich</button></a>
+    </form>
+</section>
+{% endblock %}

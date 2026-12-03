@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <section class="hero">
+        <h1><span>Eiszeit</span></h1>
+        <p>Verwalte Teams, erfasse Spielergebnisse und behalte die Tabelle im Blick.</p>
+    </section>
+
+    <section class="menu" aria-labelledby="menu-title">
+        <h2 id="menu-title">Ligaverwaltung</h2>
+        <div class="menu-grid">
+            <a class="menu-card" href="{{ url_for('teams') }}">
+                <h3>Teams</h3>
+                <p>Mannschaften anlegen und bearbeiten</p>
+            </a>
+            <a class="menu-card menu-card--results" href="{{ url_for('ergebnisse') }}">
+                <h3>Ergebnisse</h3>
+                <p>Spielstände eintragen und ansehen</p>
+            </a>
+            <a class="menu-card menu-card--standings" href="{{ url_for('tabelle') }}">
+                <h3>Tabelle</h3>
+                <p>Platzierungen und Punkte ansehen</p>
+            </a>
+        </div>
+    </section>
+{% endblock %}

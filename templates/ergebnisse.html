@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title|default("Ergebnisse") }} – Eishockey</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+<body class="ergebnisse-hintergrund">
+    {% macro team_auswahl(feldname, beschriftung) %}
+        <label>
+            {{ beschriftung }}
+            <select name="{{ feldname }}" required>
+                <option value="">Team auswählen</option>
+                {% for team in teams %}
+                    <option value="{{ team['id'] }}">{{ team['name'] }}</option>
+                {% endfor %}
+            </select>
+        </label>
+    {% endmacro %}
+
+    {% macro spielzeile() %}
+        <div class="ergebnis-zeile">
+            {{ team_auswahl("heimteam_id", "Heimteam") }}
+
+            <input type="number" name="heimtore" min="0" step="1"
+                   aria-label="Heimtore" required>
+
+            <span class="ergebnis-doppelpunkt" aria-hidden="true">:</span>
+
+            <input type="number" name="gasttore" min="0" step="1"
+                   aria-label="Gasttore" required>
+
+            {{ team_auswahl("gastteam_id", "Gastteam") }}
+        </div>
+    {% endmacro %}
+
+    <main class="ergebnisse-seite">
+        <h1>Ergebnisse eintragen</h1>
+
+        {% if teams|length >= 2 %}
+            <form method="post" action="{{ url_for('ergebnisse') }}">
+                <div id="ergebnis-zeilen">
+                    {{ spielzeile() }}
+                </div>
+
+                <div class="ergebnis-aktionen">
+                    <button type="button" id="ergebnis-hinzufuegen">
+                        + Weiteres Ergebnis hinzufügen
+                    </button>
+
+                    <button type="submit">Ergebnisse speichern</button>
+                </div>
+
+                <template id="ergebnis-vorlage">
+                    {{ spielzeile() }}
+                </template>
+            </form>
+
+            <script>
+                const zeilen = document.querySelector("#ergebnis-zeilen");
+                const vorlage = document.querySelector("#ergebnis-vorlage");
+                const button = document.querySelector("#ergebnis-hinzufuegen");
+
+                button.addEventListener("click", () => {
+                    // Eine leere Zeile mit denselben Team-Optionen hinzufügen.
+                    zeilen.append(vorlage.content.cloneNode(true));
+                    zeilen.lastElementChild.querySelector("select").focus();
+                });
+            </script>
+        {% else %}
+            <p>Lege mindestens zwei Teams an, um Ergebnisse einzutragen.</p>
+            <a href="{{ url_for('teams') }}">Zu den Teams</a>
+        {% endif %}
+    </main>
+</body>
+</html>
