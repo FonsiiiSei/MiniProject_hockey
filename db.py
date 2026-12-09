@@ -1,14 +1,36 @@
 import sqlite3
+from contextlib import closing
 
-from init_DB import DB_PATH, init_db
+from init_DB import DB_PATH
 
 
 def team_speichern(name, kuerzel, stadt):
-    """Speichert ein Team in der SQLite-Datenbank."""
-    init_db()
-
-    with sqlite3.connect(DB_PATH) as connection:
-        connection.execute(
+    """Speichert ein Team und legt seinen Punktestand mit 0 Punkten an."""
+    with closing(sqlite3.connect(DB_PATH)) as connection, connection:
+        cursor = connection.execute(
             "INSERT INTO teams (name, kuerzel, stadt) VALUES (?, ?, ?)",
             (name, kuerzel, stadt),
         )
+
+        # lastrowid = die ID, die das neue Team gerade bekommen hat
+        connection.execute(
+            "INSERT INTO punktestand (team_id) VALUES (?)",
+            (cursor.lastrowid,),
+        )
+
+
+def punkte_eintragen(ergebnisse):
+    """Addiert die Punkte aus den Ergebnissen auf den Punktestand der Teams."""
+    # Aus jedem Spiel zwei Einträge machen: (punkte, team_id), z.B.(1,0)
+    punkte_pro_team = []
+    for spiel in ergebnisse:
+        punkte_pro_team.append((spiel["punkte_heim"], spiel["heimteam_id"]))
+        punkte_pro_team.append((spiel["punkte_auswaerts"], spiel["gastteam_id"]))
+
+    with closing(sqlite3.connect(DB_PATH)) as connection, connection:
+        # Die Punkte auf den bisherigen Stand des Teams draufrechnen
+        connection.executemany("""
+            UPDATE punktestand
+            SET punkte = punkte + ?
+            WHERE team_id = ?
+        """, punkte_pro_team)

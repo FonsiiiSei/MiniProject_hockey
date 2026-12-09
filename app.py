@@ -2,11 +2,10 @@ from contextlib import closing
 from flask import Flask, redirect, render_template, request, url_for
 import sqlite3
 import spieltag
-from init_DB import DB_PATH, init_db
+from init_DB import DB_PATH
 from db import team_speichern
 
 app = Flask(__name__)
-init_db()
 
 
 @app.get("/index")
@@ -64,18 +63,36 @@ def ergebnisse():
         ).fetchall()
 
     if request.method == "POST":
-        return spieltag.ergebnis_punkte_json(request.form)
+        antwort = spieltag.ergebnis_punkte_json(request.form)
+
+        # Bei einem Fehler kommt (Antwort, 400) zurück: Maske mit Meldung erneut zeigen
+        if isinstance(antwort, tuple):
+            fehler = antwort[0].get_json()["fehler"]
+            return render_template("ergebnisse.html", title="Ergebnisse", teams=teams, fehler=fehler), 400
+
+        return redirect(url_for("tabelle"), code=303)
 
     return render_template("ergebnisse.html", title="Ergebnisse", teams=teams)
 
 
 @app.get("/tabelle")
 def tabelle():
-    return render_template(
-        "bereich.html",
-        title="Tabelle",
-        description="Hier erscheint später die Tabelle aus den eingetragenen Ergebnissen.",
-    )
+    with closing(sqlite3.connect(DB_PATH)) as connection:
+        connection.row_factory = sqlite3.Row
+        # RANK(): gleiche Punkte = gleicher Platz (z. B. 1, 2, 2, 4)
+        platzierungen = connection.execute("""
+            SELECT
+                RANK() OVER (ORDER BY punktestand.punkte DESC) AS platz,
+                teams.name,
+                teams.kuerzel,
+                teams.stadt,
+                punktestand.punkte
+            FROM punktestand
+            JOIN teams ON teams.id = punktestand.team_id
+            ORDER BY punktestand.punkte DESC, teams.name
+        """).fetchall()
+
+    return render_template("tabelle.html", title="Tabelle", platzierungen=platzierungen)
 
 
 if __name__ == "__main__":

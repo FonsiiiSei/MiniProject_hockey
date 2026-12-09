@@ -39,6 +39,10 @@
     <main class="ergebnisse-seite">
         <h1>Ergebnisse eintragen</h1>
 
+        {% if fehler %}
+            <p role="alert" style="color: #b3261e; font-weight: bold;">{{ fehler }}</p>
+        {% endif %}
+
         {% if teams|length >= 2 %}
             <form method="post" action="{{ url_for('ergebnisse') }}">
                 <div id="ergebnis-zeilen">
@@ -63,11 +67,49 @@
                 const vorlage = document.querySelector("#ergebnis-vorlage");
                 const button = document.querySelector("#ergebnis-hinzufuegen");
 
+                // Jedes Team darf in der ganzen Maske nur einmal vorkommen (Heim oder Gast).
+                function teamsAktualisieren() {
+                    // 1. Alle Auswahlfelder (Heim + Gast, alle Zeilen) holen
+                    const alleAuswahlfelder = zeilen.querySelectorAll("select");
+
+                    // 2. Merken, welche Teams schon irgendwo gewählt sind
+                    const gewaehlteTeams = [];
+                    for (const feld of alleAuswahlfelder) {
+                        if (feld.value !== "") {
+                            gewaehlteTeams.push(feld.value);
+                        }
+                    }
+
+                    // 3. In jedem Feld die Teams ausblenden, die woanders gewählt sind
+                    for (const feld of alleAuswahlfelder) {
+                        for (const option of feld.options) {
+                            const istPlatzhalter = option.value === "";
+                            const istEigeneAuswahl = option.value === feld.value;
+                            const istWoandersGewaehlt = gewaehlteTeams.includes(option.value);
+
+                            const ausblenden = !istPlatzhalter && !istEigeneAuswahl && istWoandersGewaehlt;
+                            option.hidden = ausblenden;
+                            option.disabled = ausblenden;
+                        }
+                    }
+
+                    // 4. "Weiteres Ergebnis" nur erlauben, wenn noch 2 Teams frei sind
+                    const anzahlTeams = vorlage.content.querySelector("select").options.length - 1; // -1 wegen "Team auswählen"
+                    const leereFelder = alleAuswahlfelder.length - gewaehlteTeams.length;
+                    const freieTeams = anzahlTeams - gewaehlteTeams.length - leereFelder;
+                    button.disabled = freieTeams < 2;
+                }
+
+                zeilen.addEventListener("change", teamsAktualisieren);
+
                 button.addEventListener("click", () => {
                     // Eine leere Zeile mit denselben Team-Optionen hinzufügen.
                     zeilen.append(vorlage.content.cloneNode(true));
+                    teamsAktualisieren();
                     zeilen.lastElementChild.querySelector("select").focus();
                 });
+
+                teamsAktualisieren();
             </script>
         {% else %}
             <p>Lege mindestens zwei Teams an, um Ergebnisse einzutragen.</p>

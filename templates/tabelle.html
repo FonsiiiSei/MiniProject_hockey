@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+    <h1><span>Tabelle</span></h1>
+    <p>Der aktuelle Punktestand aller Teams: 3 Punkte pro Sieg, 1 pro Unentschieden.</p>
+</section>
+
+<section class="menu" aria-labelledby="tabelle-titel">
+    <h2 id="tabelle-titel">Punktestand</h2>
+
+    {% if platzierungen %}
+        {# Höchste Punktzahl, damit die Balken relativ zum Tabellenführer wachsen #}
+        {% set max_punkte = platzierungen[0]['punkte'] %}
+
+        <div class="tabelle-rahmen">
+            <table class="tabelle">
+                <thead>
+                    <tr>
+                        <th scope="col" class="tabelle-platz">Platz</th>
+                        <th scope="col">Team</th>
+                        <th scope="col" class="tabelle-stadt">Stadt</th>
+                        <th scope="col" class="tabelle-punkte">Punkte</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for team in platzierungen %}
+                        <tr class="{% if team['platz'] <= 3 %}podium podium-{{ team['platz'] }}{% endif %}">
+                            <td class="tabelle-platz">
+                                <span class="platz-abzeichen">{{ team['platz'] }}</span>
+                            </td>
+                            <th scope="row" class="tabelle-team">
+                                <span class="kuerzel">{{ team['kuerzel'] }}</span>
+                                {{ team['name'] }}
+                            </th>
+                            <td class="tabelle-stadt">{{ team['stadt'] }}</td>
+                            <td class="tabelle-punkte">
+                                <span class="punkte-balken"
+                                      style="--anteil: {{ (team['punkte'] / max_punkte * 100) if max_punkte else 0 }}%"
+                                      aria-hidden="true"></span>
+                                <strong>{{ team['punkte'] }}</strong>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="tabelle-leer">Noch keine Teams vorhanden.
+            <a href="{{ url_for('teams') }}">Team anlegen</a></p>
+    {% endif %}
+</section>
+{% endblock %}

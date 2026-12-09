@@ -1,5 +1,7 @@
 from flask import jsonify
 
+from db import punkte_eintragen
+
 
 def ergebnis_punkte_json(formular):
     heimteam_ids = formular.getlist("heimteam_id")
@@ -13,15 +15,17 @@ def ergebnis_punkte_json(formular):
     ):
         return jsonify({"fehler": "Bitte für jedes Spiel beide Teams und Tore angeben."}), 400
 
+    alle_teams = heimteam_ids + gastteam_ids
+    if len(alle_teams) != len(set(alle_teams)): ## set erlaubt jede ID nur einmal
+        return jsonify({"fehler": "Jedes Team darf nur einmal ausgewählt werden."}), 400
+
     ergebnisse = []
     spiele = zip(heimteam_ids, gastteam_ids, heimtore, gasttore)
 
     for zeile, (heimteam_id, gastteam_id, heim, gast) in enumerate(spiele, start=1):
+        # Formularwerte sind Text: ohne int() wäre "2" > "10"
         heim = int(heim)
         gast = int(gast)
-
-        if heim < 0 or gast < 0:
-            return jsonify({"fehler": f"Spiel {zeile}: Tore dürfen nicht negativ sein."}), 400
 
         if heim > gast:
             punkte_heim, punkte_auswaerts = 3, 0
@@ -37,4 +41,5 @@ def ergebnis_punkte_json(formular):
             "punkte_auswaerts": punkte_auswaerts,
         })
 
+    punkte_eintragen(ergebnisse)
     return jsonify(ergebnisse)
