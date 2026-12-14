@@ -1,6 +1,7 @@
 from contextlib import closing
 from flask import Flask, redirect, render_template, request, url_for
 import sqlite3
+import init_DB
 import spieltag
 from init_DB import DB_PATH, tabellen_anlegen
 from db import team_speichern
@@ -130,4 +131,5 @@ def tabelle():
 
 
 if __name__ == "__main__":
+    init_DB.init_db()
     app.run()
