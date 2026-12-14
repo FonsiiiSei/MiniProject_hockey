@@ -37,6 +37,8 @@ def ergebnis_punkte_json(formular):
         ergebnisse.append({
             "heimteam_id": int(heimteam_id),
             "gastteam_id": int(gastteam_id),
+            "tore_heim": heim,
+            "tore_gast": gast,
             "punkte_heim": punkte_heim,
             "punkte_auswaerts": punkte_auswaerts,
         })

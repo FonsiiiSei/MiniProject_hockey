@@ -28,6 +28,20 @@ def punkte_eintragen(ergebnisse):
         punkte_pro_team.append((spiel["punkte_auswaerts"], spiel["gastteam_id"]))
 
     with closing(sqlite3.connect(DB_PATH)) as connection, connection:
+        for spiel in ergebnisse:
+            # Neues Spiel anlegen, lastrowid = seine ID
+            cursor = connection.execute("INSERT INTO spiele DEFAULT VALUES")
+            spiel_id = cursor.lastrowid
+
+            # Pro Spiel zwei Zeilen in der n:m-Tabelle: Heim- und Gastteam
+            connection.executemany("""
+                INSERT INTO spiel_teams (spiel_id, team_id, rolle, tore, punkte)
+                VALUES (?, ?, ?, ?, ?)
+            """, [
+                (spiel_id, spiel["heimteam_id"], "heim", spiel["tore_heim"], spiel["punkte_heim"]),
+                (spiel_id, spiel["gastteam_id"], "gast", spiel["tore_gast"], spiel["punkte_auswaerts"]),
+            ])
+
         # Die Punkte auf den bisherigen Stand des Teams draufrechnen
         connection.executemany("""
             UPDATE punktestand

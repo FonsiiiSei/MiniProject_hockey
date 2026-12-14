@@ -20,6 +20,12 @@
                         <th scope="col" class="tabelle-platz">Platz</th>
                         <th scope="col">Team</th>
                         <th scope="col" class="tabelle-stadt">Stadt</th>
+                        <th scope="col" class="tabelle-zahl"><abbr title="Spiele">Sp</abbr></th>
+                        <th scope="col" class="tabelle-zahl tabelle-bilanz"><abbr title="Siege">S</abbr></th>
+                        <th scope="col" class="tabelle-zahl tabelle-bilanz"><abbr title="Unentschieden">U</abbr></th>
+                        <th scope="col" class="tabelle-zahl tabelle-bilanz"><abbr title="Niederlagen">N</abbr></th>
+                        <th scope="col" class="tabelle-zahl tabelle-tore">Tore</th>
+                        <th scope="col" class="tabelle-zahl"><abbr title="Tordifferenz">Diff</abbr></th>
                         <th scope="col" class="tabelle-punkte">Punkte</th>
                     </tr>
                 </thead>
@@ -34,6 +40,15 @@
                                 {{ team['name'] }}
                             </th>
                             <td class="tabelle-stadt">{{ team['stadt'] }}</td>
+                            <td class="tabelle-zahl">{{ team['spiele'] }}</td>
+                            <td class="tabelle-zahl tabelle-bilanz">{{ team['siege'] }}</td>
+                            <td class="tabelle-zahl tabelle-bilanz">{{ team['unentschieden'] }}</td>
+                            <td class="tabelle-zahl tabelle-bilanz">{{ team['niederlagen'] }}</td>
+                            <td class="tabelle-zahl tabelle-tore">{{ team['tore'] }}:{{ team['gegentore'] }}</td>
+                            {# Positive Differenz mit "+" anzeigen, z. B. +3 #}
+                            <td class="tabelle-zahl differenz {% if team['differenz'] > 0 %}differenz-plus{% elif team['differenz'] < 0 %}differenz-minus{% endif %}">
+                                {{ '%+d' % team['differenz'] if team['differenz'] else 0 }}
+                            </td>
                             <td class="tabelle-punkte">
                                 <span class="punkte-balken"
                                       style="--anteil: {{ (team['punkte'] / max_punkte * 100) if max_punkte else 0 }}%"

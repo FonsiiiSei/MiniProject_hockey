@@ -12,7 +12,8 @@ STARTTEAMS = [
 ]
 
 
-def init_db():
+def tabellen_anlegen():
+    """Legt fehlende Tabellen an, ohne vorhandene Daten zu löschen."""
     with closing(sqlite3.connect(DB_PATH)) as connection, connection:
         connection.execute("""
             CREATE TABLE IF NOT EXISTS teams (
@@ -30,10 +31,42 @@ def init_db():
             )
         """)
 
-        # Erst punktestand leeren, weil er auf teams verweist
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS spiele (
+                id INTEGER PRIMARY KEY,
+                datum TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+
+        # n:m-Zwischentabelle: ein Team spielt viele Spiele, ein Spiel hat zwei Teams.
+        # rolle, tore und punkte gehören zur Beziehung, nicht zum Team oder Spiel allein.
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS spiel_teams (
+                spiel_id INTEGER NOT NULL REFERENCES spiele(id),
+                team_id INTEGER NOT NULL REFERENCES teams(id),
+                rolle TEXT NOT NULL CHECK (rolle IN ('heim', 'gast')),
+                tore INTEGER NOT NULL,
+                punkte INTEGER NOT NULL,
+                PRIMARY KEY (spiel_id, team_id)
+            )
+        """)
+
+
+def alle_datensaetze_loeschen():
+    """Löscht alle Datensätze aus allen Tabellen, die Tabellen selbst bleiben bestehen."""
+    tabellen_anlegen()
+    with closing(sqlite3.connect(DB_PATH)) as connection, connection:
+        # Erst die Tabellen leeren, die auf andere verweisen, dann teams
+        connection.execute("DELETE FROM spiel_teams")
+        connection.execute("DELETE FROM spiele")
         connection.execute("DELETE FROM punktestand")
         connection.execute("DELETE FROM teams")
 
+
+def init_db():
+    """Löscht alle Datensätze und startet das System mit den Startteams neu."""
+    alle_datensaetze_loeschen()
+    with closing(sqlite3.connect(DB_PATH)) as connection, connection:
         connection.executemany("""
             INSERT INTO teams (id, name, kuerzel, stadt)
             VALUES (?, ?, ?, ?)

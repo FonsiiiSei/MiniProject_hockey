@@ -606,6 +606,28 @@ body.ergebnisse-hintergrund {
     font-size: 1.2rem;
 }
 
+.tabelle-zahl {
+    width: 3rem;
+    text-align: center !important;
+    white-space: nowrap;
+}
+
+.tabelle-zahl abbr {
+    text-decoration: none;
+    cursor: help;
+}
+
+.tabelle-bilanz {
+    color: var(--muted);
+}
+
+.tabelle-tore {
+    width: 4.5rem;
+}
+
+.differenz-plus { color: #a8f0d6; }
+.differenz-minus { color: #ef6875; }
+
 .tabelle-leer {
     color: var(--muted);
 }
@@ -616,6 +638,8 @@ body.ergebnisse-hintergrund {
     }
 
     .tabelle-stadt,
+    .tabelle-bilanz,
+    .tabelle-tore,
     .punkte-balken {
         display: none;
     }
